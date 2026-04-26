@@ -180,6 +180,48 @@ class _AchievementWallScreenState extends State<AchievementWallScreen> {
     );
   }
 
+  void _viewPhoto(Achievement achievement) {
+    Navigator.push(
+      context,
+      PageRouteBuilder(
+        opaque: false,
+        barrierColor: Colors.black.withOpacity(0.9),
+        pageBuilder: (context, animation, secondaryAnimation) {
+          return Scaffold(
+            backgroundColor: Colors.transparent,
+            extendBodyBehindAppBar: true,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              iconTheme: const IconThemeData(color: Colors.white),
+            ),
+            body: Center(
+              child: InteractiveViewer(
+                clipBehavior: Clip.none,
+                minScale: 1.0,
+                maxScale: 4.0,
+                child: Hero(
+                  tag: 'photo_${achievement.id}',
+                  child: FutureBuilder<File>(
+                    future: _storageService.getImagePath(achievement.imageFilename),
+                    builder: (context, fileSnap) {
+                      if (fileSnap.hasData) {
+                        return Image.file(fileSnap.data!, fit: BoxFit.contain);
+                      }
+                      return const Center(
+                        child: CircularProgressIndicator(color: Color(0xFF7C3AED)),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _deletePhoto(Achievement achievement) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -309,6 +351,7 @@ class _AchievementWallScreenState extends State<AchievementWallScreen> {
                         final achievement = achievements[index];
 
                         return GestureDetector(
+                          onTap: () => _viewPhoto(achievement),
                           onLongPress: () => _deletePhoto(achievement),
                           child: Hero(
                             tag: 'photo_${achievement.id}',
