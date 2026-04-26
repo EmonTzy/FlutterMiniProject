@@ -1,0 +1,47 @@
+name: flutter_mini_project
+description: "Gacha Pity Tracker - Track your gacha pulls and pity counter"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^3.13.1
+  firebase_auth: ^5.5.4
+  cloud_firestore: ^5.6.7
+
+  # Notifications
+  flutter_local_notifications: ^18.0.1
+  timezone: ^0.10.1
+  permission_handler: ^11.3.1
+
+  # Camera & Image
+  image_picker: ^1.1.2
+
+  # HTTP client
+  http: ^1.2.2
+
+  # Utilities
+  intl: ^0.20.2
+  uuid: ^4.5.1
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.5
+  path: ^1.9.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.13
+  isar_generator: ^3.1.0+1
+
+flutter:
+  uses-material-design: true

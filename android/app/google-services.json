@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "131918601684",
+    "project_id": "pitytracker-2c7d8",
+    "storage_bucket": "pitytracker-2c7d8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131918601684:android:b1030a13f3aa488abdca41",
+        "android_client_info": {
+          "package_name": "com.example.flutter_mini_project"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCCkl8r8z72xAzVuSmSSeI18hMjupfLOQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
