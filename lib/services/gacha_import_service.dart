@@ -35,6 +35,7 @@ class GachaImportService {
   Future<List<ImportedPull>> fetchAllPulls(
     String rawUrl, {
     void Function(String message)? onProgress,
+    Future<List<bool>> Function(List<String> pullIds)? checkExists,
   }) async {
     // Extract raw (still-encoded) param values from the source URL.
     // We do NOT use Uri.queryParameters which would decode them, because
@@ -51,7 +52,12 @@ class GachaImportService {
         _ => 'Unknown Warp',
       };
       onProgress?.call('Fetching $label…');
-      final pulls = await _fetchBannerPulls(extracted, gachaType, onProgress: onProgress);
+      final pulls = await _fetchBannerPulls(
+        extracted, 
+        gachaType, 
+        onProgress: onProgress,
+        checkExists: checkExists,
+      );
       allPulls.addAll(pulls);
     }
 
@@ -95,7 +101,10 @@ class GachaImportService {
   Future<List<ImportedPull>> _fetchBannerPulls(
     _ExtractedParams params,
     String gachaType,
-    {void Function(String message)? onProgress} // Passed down for retry logging
+    {
+      void Function(String message)? onProgress,
+      Future<List<bool>> Function(List<String> pullIds)? checkExists,
+    } 
   ) async {
     final pulls = <ImportedPull>[];
     String endId = '0';
@@ -165,12 +174,30 @@ class GachaImportService {
 
       if (list.isEmpty) break; // No more pages
 
-      for (final item in list) {
-        pulls.add(ImportedPull.fromJson(item as Map<String, dynamic>));
+      bool reachedExisting = false;
+      final pagePulls = list.map((item) => ImportedPull.fromJson(item as Map<String, dynamic>)).toList();
+
+      if (checkExists != null) {
+        final existsList = await checkExists(pagePulls.map((p) => p.id).toList());
+        for (int i = 0; i < pagePulls.length; i++) {
+          if (existsList[i]) {
+            reachedExisting = true;
+            break;
+          }
+          pulls.add(pagePulls[i]);
+        }
+      } else {
+        pulls.addAll(pagePulls);
       }
 
+      if (reachedExisting) break; // Stop pagination entirely
+
       // Set end_id to last fetched item's id for next page
-      endId = pulls.last.id;
+      if (pulls.isNotEmpty) {
+        endId = pulls.last.id;
+      } else {
+        break;
+      }
 
       // Safety cap
       if (pulls.length >= 5000) break;

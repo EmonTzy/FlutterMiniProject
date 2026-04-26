@@ -93,6 +93,26 @@ class FirestoreService {
     await batch.commit();
   }
 
+  /// Checks multiple pull IDs to see if they exist in Firestore.
+  /// Returns a list of booleans corresponding to the input list.
+  /// Uses chunked whereIn queries to minimize read operations.
+  Future<List<bool>> checkPullsExist(String uid, List<String> pullIds) async {
+    if (pullIds.isEmpty) return [];
+    
+    final existingIds = <String>{};
+    
+    // Firestore whereIn supports a maximum of 10 items
+    for (var i = 0; i < pullIds.length; i += 10) {
+      final chunk = pullIds.sublist(i, i + 10 > pullIds.length ? pullIds.length : i + 10);
+      final snap = await _pullLogs(uid).where(FieldPath.documentId, whereIn: chunk).get();
+      for (final doc in snap.docs) {
+        existingIds.add(doc.id);
+      }
+    }
+    
+    return pullIds.map((id) => existingIds.contains(id)).toList();
+  }
+
   // ─── User Document ─────────────────────────────────────────────────────────
 
   DocumentReference _userDoc(String uid) =>

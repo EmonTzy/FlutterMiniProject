@@ -75,12 +75,13 @@ class _ImportScreenState extends State<ImportScreen>
         onProgress: (msg) {
           if (mounted) setState(() => _progressMessage = msg);
         },
+        checkExists: (pullIds) => _firestoreService.checkPullsExist(widget.uid, pullIds),
       );
 
       if (pulls.isEmpty) {
         setState(() {
           _state = _ImportState.idle;
-          _errorMessage = 'No pull history found. The link may be expired or have no records.';
+          _errorMessage = 'No new pulls found. You are already up to date, or the link has no records.';
         });
         return;
       }
